@@ -1,22 +1,38 @@
 import MeetingCard from "@/components/MeetingCard";
 import MeetingSearch from "@/components/MeetingSearch";
 import Pagination from "@/components/Pagination";
+import type { Metadata } from "next";
 import { getMeetings, getMeetingsTotalPages } from "@/lib/meetings-db";
+import { auth } from "@/auth";
+
+export const metadata: Metadata = {
+  title: "All Meetings",
+  description: "Search and browse current and past sacrament meeting programs.",
+  openGraph: {
+    title: "All Meetings | Sacrament Meeting Planner",
+    description:
+      "Search and browse current and past sacrament meeting programs.",
+  },
+};
 
 interface MeetingsPageProps {
   searchParams?: Promise<{ query?: string; page?: string }>;
 }
 
-export default async function MeetingsPage({ searchParams }: MeetingsPageProps) {
+export default async function MeetingsPage({
+  searchParams,
+}: MeetingsPageProps) {
   const params = await searchParams;
   const query = params?.query ?? "";
   const currentPage = Number(params?.page) || 1;
 
   // Run both database queries at the same time
-  const [meetings, totalPages] = await Promise.all([
+  const [meetings, totalPages, session] = await Promise.all([
     getMeetings(query, currentPage),
     getMeetingsTotalPages(query),
+    auth(),
   ]);
+  const canManage = Boolean(session?.user);
 
   return (
     <main>
@@ -26,7 +42,11 @@ export default async function MeetingsPage({ searchParams }: MeetingsPageProps) 
       {meetings.length > 0 ? (
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           {meetings.map((meeting) => (
-            <MeetingCard key={meeting.id} meeting={meeting} />
+            <MeetingCard
+              key={meeting.id}
+              meeting={meeting}
+              canManage={canManage}
+            />
           ))}
         </div>
       ) : (

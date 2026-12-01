@@ -6,6 +6,15 @@ import { z } from "zod";
 import { addMeeting, deleteMeeting as deleteMeetingFromDb, updateMeeting as updateMeetingInDb } from "./meetings-db";
 import type { MeetingInput } from "./meetings-db";
 import type { SpeakerItem } from "./types";
+import { auth } from "@/auth";
+
+// Server Actions can be called directly, so each one checks for a signed-in leader
+async function requireLeader(): Promise<void> {
+  const session = await auth();
+  if (!session?.user) {
+    throw new Error("You must be signed in to change meetings.");
+  }
+}
 
 // Rules for every field in the meeting form
 const MeetingFormSchema = z.object({
@@ -106,6 +115,7 @@ function isDuplicateDate(error: unknown): boolean {
 }
 
 export async function createMeeting(_prevState: State, formData: FormData): Promise<State> {
+  await requireLeader();
   const result = parseMeetingForm(formData);
   if (!result.success) {
     return {
@@ -130,6 +140,7 @@ export async function createMeeting(_prevState: State, formData: FormData): Prom
 }
 
 export async function updateMeeting(id: number, _prevState: State, formData: FormData): Promise<State> {
+  await requireLeader();
   const result = parseMeetingForm(formData);
   if (!result.success) {
     return {
@@ -157,6 +168,7 @@ export async function updateMeeting(id: number, _prevState: State, formData: For
 }
 
 export async function deleteMeeting(id: number): Promise<void> {
+  await requireLeader();
   try {
     await deleteMeetingFromDb(id);
   } catch (error) {

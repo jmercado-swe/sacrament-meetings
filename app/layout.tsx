@@ -9,9 +9,32 @@ const lora = Lora({
   subsets: ["latin"],
 });
 
+// Site-wide defaults. Pages set their own title, and the template adds " | Sacrament Meeting Planner".
 export const metadata: Metadata = {
-  title: "Sacrament Meeting Planner",
-  description: "Plan, view, and print sacrament meeting programs.",
+  metadataBase: new URL(
+    process.env.VERCEL_PROJECT_PRODUCTION_URL
+      ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+      : "http://localhost:3000",
+  ),
+  title: {
+    default: "Sacrament Meeting Planner",
+    template: "%s | Sacrament Meeting Planner",
+  },
+  description:
+    "Plan, view, and print sacrament meeting programs for your ward.",
+  openGraph: {
+    type: "website",
+    siteName: "Sacrament Meeting Planner",
+    title: "Sacrament Meeting Planner",
+    description:
+      "Plan, view, and print sacrament meeting programs for your ward.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Sacrament Meeting Planner",
+    description:
+      "Plan, view, and print sacrament meeting programs for your ward.",
+  },
 };
 
 export default function RootLayout({
